@@ -7,8 +7,17 @@ import (
 	gogithub "github.com/google/go-github/v93/github"
 )
 
+func newTestClient(t *testing.T) *Client {
+	t.Helper()
+	base, err := gogithub.NewClient()
+	if err != nil {
+		t.Fatalf("creating GitHub client: %v", err)
+	}
+	return &Client{client: base}
+}
+
 func TestGetPRInfo_InvalidRepoFormat(t *testing.T) {
-	client := &Client{client: gogithub.NewClient(nil)}
+	client := newTestClient(t)
 	ctx := context.Background()
 
 	tests := []struct {
@@ -31,7 +40,7 @@ func TestGetPRInfo_InvalidRepoFormat(t *testing.T) {
 }
 
 func TestGetPRInfoFromEnv_MissingEnvVars(t *testing.T) {
-	client := &Client{client: gogithub.NewClient(nil)}
+	client := newTestClient(t)
 	ctx := context.Background()
 
 	tests := []struct {
@@ -75,7 +84,7 @@ func TestGetPRInfoFromEnv_MissingEnvVars(t *testing.T) {
 }
 
 func TestGetPRInfoFromEnv_InvalidPullNumber(t *testing.T) {
-	client := &Client{client: gogithub.NewClient(nil)}
+	client := newTestClient(t)
 	ctx := context.Background()
 
 	t.Setenv("REPO_OWNER", "owner")
