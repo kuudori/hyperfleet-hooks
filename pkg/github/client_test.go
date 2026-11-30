@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	gogithub "github.com/google/go-github/v84/github"
+	gogithub "github.com/google/go-github/v93/github"
 )
 
 func TestGetPRInfo_InvalidRepoFormat(t *testing.T) {
