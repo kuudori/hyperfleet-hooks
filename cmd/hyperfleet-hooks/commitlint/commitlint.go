@@ -228,7 +228,10 @@ func validatePRCommits(ctx context.Context, validator *commitlint.Validator) (*c
 }
 
 func validatePRCommitsFromAPI(ctx context.Context, validator *commitlint.Validator) (*commitsResult, error) {
-	client := ghclient.NewClient()
+	client, err := ghclient.NewClient()
+	if err != nil {
+		return nil, fmt.Errorf("failed to create GitHub client: %w", err)
+	}
 
 	apiCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
@@ -349,7 +352,10 @@ func getPRTitle(ctx context.Context) (*prTitle, error) {
 		fmt.Fprintln(os.Stderr, "   Falling back to GitHub API...")
 	}
 
-	client := ghclient.NewClient()
+	client, err := ghclient.NewClient()
+	if err != nil {
+		return nil, fmt.Errorf("failed to create GitHub client: %w", err)
+	}
 
 	apiCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()

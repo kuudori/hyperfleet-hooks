@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/google/go-github/v84/github"
+	"github.com/google/go-github/v93/github"
 )
 
 // Client wraps GitHub API client
@@ -16,20 +16,24 @@ type Client struct {
 
 // NewClient creates a new GitHub client
 // It will use GITHUB_TOKEN environment variable if available
-func NewClient() *Client {
-	var client *github.Client
+func NewClient() (*Client, error) {
 	token := os.Getenv("GITHUB_TOKEN")
 
-	if token != "" {
-		client = github.NewClient(nil).WithAuthToken(token)
-	} else {
+	var opts []github.ClientOptionsFunc
+	if token == "" {
 		fmt.Fprintln(os.Stderr, "⚠️  GITHUB_TOKEN not set — using unauthenticated GitHub API (60 req/hr rate limit)")
-		client = github.NewClient(nil)
+	} else {
+		opts = append(opts, github.WithAuthToken(token))
+	}
+
+	client, err := github.NewClient(opts...)
+	if err != nil {
+		return nil, fmt.Errorf("creating GitHub client: %w", err)
 	}
 
 	return &Client{
 		client: client,
-	}
+	}, nil
 }
 
 // PRInfo holds a PR's title and author login
